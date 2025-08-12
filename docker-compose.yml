@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/backend
+    volumes:
+      - .:/app
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+
+    depends_on:
+      - redis
+      - db
+    env_file:
+      - .env
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "8080:80"
+  redis:
+    image: redis:6.2
+    ports:
+      - "6379:6379"
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER=postgres
+      POSTGRES_PASSWORD=yourpassword
+      POSTGRES_DB=tradingbot
+
+    ports:
+      - "5432:5432"
